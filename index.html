@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iaFinder — Trouvez le bon outil d'IA gratuit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F7F8FC;
+    --bg-alt: #FFFFFF;
+    --ink: #1E1B2E;
+    --ink-soft: #635F7A;
+    --ink-faint: #9A96AE;
+    --border: #E5E2F1;
+    --primary: #4338CA;
+    --primary-2: #7C3AED;
+    --cyan: #06B6D4;
+    --warn-bg: #FFF7E6;
+    --warn-ink: #8A5A00;
+    --warn-border: #F3D48B;
+    --radius: 16px;
+    --shadow: 0 1px 2px rgba(30,27,46,.04), 0 8px 24px -8px rgba(67,56,202,.12);
+    --shadow-hover: 0 4px 10px rgba(30,27,46,.06), 0 16px 40px -12px rgba(67,56,202,.22);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:'Inter',sans-serif; font-size:16px; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.display{ font-family:'Space Grotesk',sans-serif; letter-spacing:-0.01em; }
+  .mono{ font-family:'JetBrains Mono',monospace; letter-spacing:0.02em; }
+  a{ color:inherit; text-decoration:none; }
+  button{ font-family:inherit; cursor:pointer; }
+  :focus-visible{ outline:2px solid var(--primary); outline-offset:2px; }
+  img,svg{ display:block; }
+
+  /* ---------- Layout shells ---------- */
+  .wrap{ max-width:1180px; margin:0 auto; padding:0 24px; }
+  .app-header{
+    position:sticky; top:0; z-index:50;
+    background:rgba(247,248,252,.85); backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--border);
+  }
+  .header-inner{ display:flex; align-items:center; gap:28px; height:72px; }
+  .logo{ display:flex; align-items:center; gap:10px; font-weight:700; font-size:1.15rem; flex-shrink:0; }
+  .logo-mark{
+    width:34px; height:34px; border-radius:10px;
+    background:linear-gradient(135deg, var(--primary), var(--primary-2));
+    display:flex; align-items:center; justify-content:center;
+    color:#fff; font-family:'Space Grotesk',sans-serif; font-weight:700; font-size:.95rem;
+  }
+  .header-search{ flex:1; max-width:420px; position:relative; }
+  .header-search input{
+    width:100%; padding:10px 14px 10px 38px; border-radius:999px;
+    border:1px solid var(--border); background:var(--bg-alt); font-size:.92rem; color:var(--ink);
+  }
+  .header-search svg{ position:absolute; left:13px; top:50%; transform:translateY(-50%); }
+  .header-nav{ margin-left:auto; display:flex; align-items:center; gap:22px; font-size:.9rem; font-weight:500; color:var(--ink-soft); }
+  .header-nav a:hover{ color:var(--primary); }
+  .pill-btn{
+    display:flex; align-items:center; gap:6px;
+    padding:8px 16px; border-radius:999px; border:1px solid var(--border);
+    background:var(--bg-alt); font-size:.85rem; font-weight:600; color:var(--ink);
+  }
+  .pill-btn.active-fav{ border-color:#F4B4C6; color:#C23566; background:#FFF3F6; }
+
+  /* ---------- Hero ---------- */
+  .hero{ position:relative; overflow:hidden; padding:76px 0 64px; }
+  .hero-bg{
+    position:absolute; inset:0; z-index:0; opacity:.9;
+    background:
+      radial-gradient(600px 400px at 15% 20%, rgba(124,58,237,.16), transparent 65%),
+      radial-gradient(560px 420px at 85% 15%, rgba(6,182,212,.14), transparent 60%),
+      radial-gradient(700px 500px at 50% 100%, rgba(67,56,202,.10), transparent 60%);
+  }
+  .hero-inner{ position:relative; z-index:1; text-align:center; }
+  .hero-eyebrow{
+    display:inline-flex; align-items:center; gap:8px; padding:6px 14px; border-radius:999px;
+    background:var(--bg-alt); border:1px solid var(--border); font-size:.78rem; font-weight:600;
+    color:var(--primary); margin-bottom:22px;
+  }
+  .hero h1{ font-size:clamp(2.1rem, 4.2vw, 3.4rem); font-weight:700; margin:0 0 16px; line-height:1.08; }
+  .hero h1 span{
+    background:linear-gradient(135deg, var(--primary), var(--primary-2), var(--cyan));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .hero p.sub{ color:var(--ink-soft); font-size:1.06rem; max-width:560px; margin:0 auto 36px; }
+
+  .search-orbit{ position:relative; max-width:600px; margin:0 auto; }
+  .search-box{
+    display:flex; align-items:center; gap:10px;
+    background:var(--bg-alt); border:1px solid var(--border); border-radius:18px;
+    padding:8px 8px 8px 20px; box-shadow:var(--shadow);
+  }
+  .search-box svg{ flex-shrink:0; color:var(--ink-faint); }
+  .search-box input{
+    flex:1; border:none; outline:none; background:transparent; font-size:1.02rem; color:var(--ink); padding:10px 0;
+  }
+  .search-box button{
+    background:linear-gradient(135deg, var(--primary), var(--primary-2)); color:#fff; border:none;
+    padding:12px 22px; border-radius:12px; font-weight:600; font-size:.92rem; flex-shrink:0;
+  }
+  .orbit-dots{ display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:22px; }
+  .orbit-dot{
+    display:flex; align-items:center; gap:6px; font-size:.78rem; font-weight:600; color:var(--ink-soft);
+    background:var(--bg-alt); border:1px solid var(--border); border-radius:999px; padding:6px 12px 6px 6px;
+    transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .orbit-dot:hover{ transform:translateY(-2px); box-shadow:var(--shadow); color:var(--ink); }
+  .mono-badge{
+    width:22px; height:22px; border-radius:7px; display:flex; align-items:center; justify-content:center;
+    font-family:'Space Grotesk',sans-serif; font-size:.62rem; font-weight:700; color:#fff; flex-shrink:0;
+  }
+
+  /* ---------- Sections ---------- */
+  section{ padding:8px 0 56px; }
+  .section-head{ display:flex; align-items:baseline; justify-content:space-between; margin-bottom:22px; gap:16px; }
+  .section-head h2{ font-size:1.5rem; margin:0; }
+  .section-head .view-all{ font-size:.85rem; font-weight:600; color:var(--primary); flex-shrink:0; }
+
+  .cat-grid{ display:grid; grid-template-columns:repeat(5,1fr); gap:14px; }
+  .cat-card{
+    background:var(--bg-alt); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px 16px; display:flex; flex-direction:column; gap:12px; align-items:flex-start;
+    transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+  }
+  .cat-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow-hover); border-color:transparent; }
+  .cat-card .name{ font-weight:600; font-size:.92rem; }
+  .cat-card .count{ font-size:.75rem; color:var(--ink-faint); }
+
+  .tool-grid{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  .tool-card{
+    background:var(--bg-alt); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px; display:flex; flex-direction:column; gap:12px;
+    transition:transform .16s ease, box-shadow .16s ease;
+    position:relative;
+  }
+  .tool-card:hover{ transform:translateY(-3px); box-shadow:var(--shadow-hover); }
+  .tool-top{ display:flex; align-items:flex-start; justify-content:space-between; gap:10px; }
+  .tool-id{ display:flex; align-items:center; gap:10px; }
+  .tool-name{ font-weight:700; font-size:1.02rem; }
+  .tool-tagline{ font-size:.84rem; color:var(--ink-soft); margin:2px 0 0; }
+  .fav-btn{
+    background:none; border:none; color:var(--ink-faint); padding:4px; border-radius:8px; flex-shrink:0;
+  }
+  .fav-btn:hover{ background:#FFF3F6; color:#C23566; }
+  .fav-btn.active{ color:#C23566; }
+  .tool-desc{ font-size:.86rem; color:var(--ink-soft); flex:1; }
+  .badge-row{ display:flex; flex-wrap:wrap; gap:6px; }
+  .badge{
+    font-size:.7rem; font-weight:600; padding:4px 9px; border-radius:999px;
+    border:1px solid var(--border); color:var(--ink-soft); background:var(--bg);
+  }
+  .badge.free{ background:#EAF7EE; color:#1E7A3E; border-color:#CDEBD6; }
+  .badge.freemium{ background:#EFF1FF; color:var(--primary); border-color:#DBDCFA; }
+  .badge.noauth{ background:#E9FBFC; color:#0A7A8A; border-color:#C9F1F4; }
+  .rating{ display:flex; align-items:center; gap:6px; font-size:.82rem; color:var(--ink-soft); }
+  .stars{ color:#F5A623; letter-spacing:1px; font-size:.85rem; }
+  .tool-actions{ display:flex; align-items:center; gap:8px; margin-top:4px; }
+  .btn-primary{
+    flex:1; text-align:center; background:linear-gradient(135deg, var(--primary), var(--primary-2)); color:#fff;
+    padding:10px 14px; border-radius:10px; font-weight:600; font-size:.85rem; border:none;
+  }
+  .btn-secondary{
+    background:var(--bg-alt); border:1px solid var(--border); color:var(--ink); padding:10px 12px;
+    border-radius:10px; font-size:.85rem; font-weight:600; display:flex; align-items:center; gap:6px;
+  }
+  .btn-secondary.active{ border-color:var(--primary); color:var(--primary); background:#EFF1FF; }
+  .btn-secondary:hover{ border-color:var(--primary); }
+
+  /* ---------- Listing layout ---------- */
+  .listing-shell{ display:grid; grid-template-columns:240px 1fr; gap:28px; align-items:flex-start; }
+  .filters{
+    background:var(--bg-alt); border:1px solid var(--border); border-radius:var(--radius);
+    padding:20px; position:sticky; top:92px; display:flex; flex-direction:column; gap:22px;
+  }
+  .filters h4{ margin:0 0 10px; font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; color:var(--ink-faint); }
+  .filter-opt{ display:flex; align-items:center; gap:8px; font-size:.86rem; padding:5px 0; color:var(--ink-soft); cursor:pointer; }
+  .filter-opt input{ accent-color:var(--primary); }
+  .filter-opt.selected{ color:var(--ink); font-weight:600; }
+  .reset-filters{ font-size:.78rem; color:var(--primary); font-weight:600; background:none; border:none; padding:0; text-align:left; }
+
+  .results-bar{ display:flex; align-items:center; justify-content:space-between; margin-bottom:16px; font-size:.86rem; color:var(--ink-soft); }
+  .empty-state{ text-align:center; padding:60px 20px; color:var(--ink-soft); }
+
+  /* ---------- Compare tray ---------- */
+  .compare-tray{
+    position:fixed; bottom:20px; left:50%; transform:translateX(-50%) translateY(120%);
+    background:var(--ink); color:#fff; border-radius:16px; padding:14px 20px; display:flex; align-items:center; gap:16px;
+    box-shadow:0 12px 30px rgba(0,0,0,.28); z-index:60; transition:transform .25s ease; max-width:92vw;
+  }
+  .compare-tray.show{ transform:translateX(-50%) translateY(0); }
+  .compare-tray .chips{ display:flex; gap:8px; flex-wrap:wrap; }
+  .compare-tray .chip{ background:rgba(255,255,255,.12); padding:5px 10px; border-radius:999px; font-size:.78rem; display:flex; align-items:center; gap:6px; }
+  .compare-tray .chip button{ background:none; border:none; color:#fff; opacity:.6; font-size:.9rem; line-height:1; }
+  .compare-tray .go{ background:linear-gradient(135deg, var(--primary-2), var(--cyan)); color:#fff; border:none; padding:9px 16px; border-radius:10px; font-weight:600; font-size:.84rem; flex-shrink:0; }
+
+  /* ---------- Detail page ---------- */
+  .detail-hero{ display:flex; gap:20px; align-items:flex-start; margin-bottom:8px; }
+  .detail-mono{ width:64px; height:64px; border-radius:16px; font-size:1.3rem; }
+  .detail-title-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .detail-title-row h1{ font-size:1.9rem; margin:0; }
+  .breadcrumb{ font-size:.82rem; color:var(--ink-faint); margin-bottom:20px; }
+  .breadcrumb a{ color:var(--primary); font-weight:600; }
+  .detail-grid{ display:grid; grid-template-columns:1.6fr 1fr; gap:28px; margin-top:28px; align-items:start; }
+  .card-block{
+    background:var(--bg-alt); border:1px solid var(--border); border-radius:var(--radius); padding:24px; margin-bottom:20px;
+  }
+  .card-block h3{ font-size:1.02rem; margin:0 0 14px; }
+  .pros-cons{ display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .pros-cons ul{ margin:0; padding-left:18px; font-size:.86rem; color:var(--ink-soft); }
+  .pros-cons .pros li::marker{ color:#1E7A3E; }
+  .pros-cons .cons li::marker{ color:#B23A3A; }
+  .pros-cons h5{ font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; margin:0 0 8px; color:var(--ink-faint); }
+  .review{ padding:14px 0; border-bottom:1px solid var(--border); }
+  .review:last-child{ border-bottom:none; }
+  .review-top{ display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; }
+  .review-author{ font-weight:600; font-size:.86rem; }
+  .review p{ margin:0; font-size:.86rem; color:var(--ink-soft); }
+  .disclaimer-box{
+    background:var(--warn-bg); border:1px solid var(--warn-border); color:var(--warn-ink);
+    border-radius:12px; padding:14px 16px; font-size:.8rem; display:flex; gap:10px; align-items:flex-start;
+  }
+  .similar-list{ display:flex; flex-direction:column; gap:10px; }
+  .similar-item{ display:flex; align-items:center; gap:10px; padding:10px; border:1px solid var(--border); border-radius:12px; }
+  .similar-item .m{ width:34px; height:34px; border-radius:9px; font-size:.66rem; }
+
+  /* ---------- Compare table ---------- */
+  .compare-picker{ display:flex; gap:10px; flex-wrap:wrap; margin-bottom:26px; }
+  .compare-slot{
+    border:1.5px dashed var(--border); border-radius:14px; padding:14px 16px; min-width:180px;
+    display:flex; align-items:center; gap:10px; color:var(--ink-faint); font-size:.86rem; font-weight:600;
+  }
+  .compare-slot.filled{ border-style:solid; background:var(--bg-alt); color:var(--ink); }
+  table.compare-table{ width:100%; border-collapse:collapse; background:var(--bg-alt); border-radius:var(--radius); overflow:hidden; border:1px solid var(--border); }
+  table.compare-table th, table.compare-table td{ padding:14px 16px; text-align:left; font-size:.86rem; border-bottom:1px solid var(--border); vertical-align:top; }
+  table.compare-table th{ background:var(--bg); font-family:'Space Grotesk',sans-serif; font-weight:600; }
+  table.compare-table tr:last-child td{ border-bottom:none; }
+  table.compare-table td.feat-label{ color:var(--ink-faint); font-weight:600; font-size:.78rem; text-transform:uppercase; letter-spacing:.04em; }
+
+  footer{ border-top:1px solid var(--border); padding:36px 0; margin-top:40px; }
+  .footer-inner{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; font-size:.8rem; color:var(--ink-faint); }
+  .footer-inner .fine{ max-width:560px; }
+
+  @media (max-width: 880px){
+    .cat-grid{ grid-template-columns:repeat(2,1fr); }
+    .tool-grid{ grid-template-columns:1fr; }
+    .listing-shell{ grid-template-columns:1fr; }
+    .filters{ position:static; }
+    .detail-grid{ grid-template-columns:1fr; }
+    .pros-cons{ grid-template-columns:1fr; }
+    .header-nav{ display:none; }
+  }
+
+  /* ---------- Enhancements: logos, live search, filters, dark mode ---------- */
+  .tool-logo{
+    width:40px;height:40px;border-radius:12px;object-fit:contain;
+    background:#fff;border:1px solid var(--border);padding:6px;flex-shrink:0;
+  }
+  .detail-logo{width:64px;height:64px;border-radius:16px;padding:9px;}
+  .small-logo{width:34px;height:34px;border-radius:9px;padding:5px;}
+  .compare-logo{width:24px;height:24px;border-radius:7px;padding:3px;display:inline-block;vertical-align:middle;margin-right:6px;}
+  .theme-toggle{min-width:42px;justify-content:center;padding:8px 11px;}
+  .filter-select{
+    width:100%;border:1px solid var(--border);background:var(--bg-alt);color:var(--ink);
+    padding:9px 10px;border-radius:10px;font:inherit;font-size:.84rem;
+  }
+  .live-hint{font-size:.75rem;color:var(--ink-faint);margin-top:8px;text-align:center;}
+  .tool-meta{display:flex;gap:7px;flex-wrap:wrap;font-size:.76rem;color:var(--ink-soft);}
+  .detail-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+  .fact{border:1px solid var(--border);border-radius:12px;padding:12px;background:var(--bg);}
+  .fact span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-faint);margin-bottom:4px;}
+  .fact strong{font-size:.86rem;}
+  .independent-note{font-size:.76rem;color:var(--ink-faint);margin-top:10px;}
+  body.dark{
+    --bg:#0F1220;--bg-alt:#171B2E;--ink:#F3F4FA;--ink-soft:#B8BCD0;--ink-faint:#848AA3;
+    --border:#2B314A;--warn-bg:#2B2415;--warn-ink:#F6D58B;--warn-border:#665126;
+    --shadow:0 1px 2px rgba(0,0,0,.2),0 8px 24px -8px rgba(0,0,0,.45);
+    --shadow-hover:0 4px 10px rgba(0,0,0,.25),0 16px 40px -12px rgba(0,0,0,.55);
+  }
+  body.dark .app-header{background:rgba(15,18,32,.88);}
+  body.dark .tool-logo{background:#fff;}
+  body.dark .btn-secondary.active{background:#242946;}
+  body.dark .pill-btn.active-fav{background:#3A2030;}
+  body.dark .fav-btn:hover{background:#3A2030;}
+  @media(max-width:640px){
+    .header-inner{gap:10px}.header-search{display:none}.wrap{padding:0 16px}
+    .hero{padding:54px 0 44px}.search-box{padding-left:14px}.search-box button{padding:12px 14px}
+    .detail-facts{grid-template-columns:1fr}.detail-hero{align-items:center}
+  }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+
+<script>
+const CATEGORIES = [{"id": "redaction", "label": "Rédaction", "mono": "Rd", "color1": "#4338CA", "color2": "#7C3AED"}, {"id": "image", "label": "Image", "mono": "Im", "color1": "#DB2777", "color2": "#7C3AED"}, {"id": "video", "label": "Vidéo", "mono": "Vd", "color1": "#EA580C", "color2": "#DB2777"}, {"id": "code", "label": "Code", "mono": "Cd", "color1": "#0891B2", "color2": "#4338CA"}, {"id": "recherche", "label": "Recherche académique", "mono": "Re", "color1": "#0F766E", "color2": "#2563EB"}, {"id": "marketing", "label": "Marketing", "mono": "Mk", "color1": "#CA8A04", "color2": "#EA580C"}, {"id": "productivite", "label": "Productivité", "mono": "Pr", "color1": "#4338CA", "color2": "#0891B2"}, {"id": "etudiants", "label": "Étudiants", "mono": "Ét", "color1": "#16A34A", "color2": "#4338CA"}, {"id": "entrepreneurs", "label": "Entrepreneurs", "mono": "En", "color1": "#EA580C", "color2": "#CA8A04"}];
+const TOOLS = [{"id": "chatgpt", "name": "ChatGPT", "domain": "chatgpt.com", "tagline": "Assistant généraliste pour écrire, apprendre et créer", "cats": ["redaction", "productivite", "etudiants"], "model": "Freemium", "langs": ["Français", "Anglais"], "url": "https://chatgpt.com", "desc": "Assistant conversationnel polyvalent pour rédiger, résumer, analyser, apprendre et générer des idées.", "features": ["Rédaction et reformulation", "Analyse de documents", "Brainstorming", "Aide au code", "Conversation vocale"], "pros": ["Très polyvalent", "Interface accessible", "Nombreux cas d’usage"], "cons": ["Limites selon l’offre", "Les réponses doivent être vérifiées"]}, {"id": "claude", "name": "Claude", "domain": "claude.ai", "tagline": "Assistant IA orienté rédaction, analyse et raisonnement", "cats": ["redaction", "productivite", "code"], "model": "Freemium", "langs": ["Français", "Anglais"], "url": "https://claude.ai", "desc": "Assistant d’Anthropic adapté à la rédaction longue, à l’analyse de documents et aux tâches structurées.", "features": ["Analyse de longs documents", "Rédaction structurée", "Aide au code", "Synthèse", "Création d’artefacts"], "pros": ["Très bon pour les textes longs", "Réponses structurées", "Pratique pour prototyper"], "cons": ["Quotas en version gratuite", "Certaines fonctions dépendent de l’offre"]}, {"id": "gemini", "name": "Google Gemini", "domain": "gemini.google.com", "tagline": "Assistant IA intégré à l’écosystème Google", "cats": ["redaction", "productivite", "etudiants"], "model": "Freemium", "langs": ["Français", "Anglais"], "url": "https://gemini.google.com", "desc": "Assistant de Google pour rechercher, rédiger, analyser des contenus et travailler avec les services Google.", "features": ["Rédaction", "Analyse d’images", "Recherche", "Intégration Google", "Résumé"], "pros": ["Intégration Google", "Multimodal", "Simple d’accès"], "cons": ["Compte Google requis pour plusieurs usages", "Fonctions avancées variables"]}, {"id": "perplexity", "name": "Perplexity", "domain": "perplexity.ai", "tagline": "Moteur de recherche conversationnel avec sources", "cats": ["recherche", "etudiants", "redaction"], "model": "Freemium", "langs": ["Français", "Anglais"], "url": "https://www.perplexity.ai", "desc": "Moteur de recherche assisté par IA qui synthétise des réponses et affiche des liens vers ses sources.", "features": ["Recherche web", "Réponses sourcées", "Résumé de pages", "Comparaison de sources"], "pros": ["Sources visibles", "Rapide pour explorer un sujet", "Utilisable pour la veille"], "cons": ["Les sources doivent être contrôlées", "Fonctions avancées limitées en gratuit"]}, {"id": "scispace", "name": "SciSpace", "domain": "scispace.com", "tagline": "Lecture et exploration d’articles scientifiques", "cats": ["recherche", "etudiants"], "model": "Freemium", "langs": ["Français", "Anglais"], "url": "https://scispace.com", "desc": "Plateforme conçue pour rechercher, lire et comprendre des publications scientifiques.", "features": ["Recherche académique", "Explication de PDF", "Synthèse d’articles", "Questions sur un document"], "pros": ["Pensé pour la littérature scientifique", "Aide à comprendre les articles"], "cons": ["Certaines fonctions sont payantes", "Toujours vérifier les citations"]}, {"id": "elicit", "name": "Elicit", "domain": "elicit.com", "tagline": "Assistant de recherche et revue de littérature", "cats": ["recherche", "etudiants"], "model": "Freemium", "langs": ["Anglais"], "url": "https://elicit.com", "desc": "Outil d’aide à la revue de littérature, à l’extraction d’informations et à la comparaison d’études.", "features": ["Recherche d’articles", "Tableaux de synthèse", "Extraction de données", "Revue de littérature"], "pros": ["Gain de temps pour comparer des études", "Workflow académique structuré"], "cons": ["Principalement en anglais", "Résultats à valider manuellement"]}, {"id": "consensus", "name": "Consensus", "domain": "consensus.app", "tagline": "Moteur de recherche fondé sur des publications scientifiques", "cats": ["recherche", "etudiants"], "model": "Freemium", "langs": ["Anglais"], "url": "https://consensus.app", "desc": "Moteur de recherche qui aide à explorer ce que dit la recherche scientifique sur une question.", "features": ["Recherche scientifique", "Synthèse de résultats", "Filtres d’études", "Liens vers les publications"], "pros": ["Orientation scientifique", "Bon point de départ pour une question"], "cons": ["Couverture variable selon le sujet", "Ne remplace pas une revue systématique"]}, {"id": "researchrabbit", "name": "ResearchRabbit", "domain": "researchrabbit.ai", "tagline": "Cartographie visuelle de la littérature scientifique", "cats": ["recherche", "etudiants"], "model": "100 % gratuit", "langs": ["Anglais"], "url": "https://www.researchrabbit.ai", "desc": "Outil de découverte d’articles et de visualisation des relations entre publications, auteurs et thèmes.", "features": ["Cartographie de citations", "Collections d’articles", "Découverte d’auteurs", "Alertes de recherche"], "pros": ["Visualisation utile", "Bon pour élargir une bibliographie"], "cons": ["Interface surtout en anglais", "Nécessite une lecture critique des résultats"]}, {"id": "notebooklm", "name": "NotebookLM", "domain": "notebooklm.google.com", "tagline": "Assistant de recherche basé sur vos propres sources", "cats": ["recherche", "productivite", "etudiants"], "model": "Freemium", "langs": ["Français", "Anglais"], "url": "https://notebooklm.google.com", "desc": "Outil Google qui répond à partir des documents et sources que vous lui fournissez.", "features": ["Questions sur vos sources", "Synthèses", "Guides d’étude", "Aperçus audio"], "pros": ["Réponses ancrées dans vos documents", "Utile pour étudier"], "cons": ["Qualité dépendante des sources fournies", "Compte Google requis"]}, {"id": "canva", "name": "Canva Magic Studio", "domain": "canva.com", "tagline": "Création et retouche visuelle assistées par IA", "cats": ["image", "marketing", "entrepreneurs"], "model": "Freemium", "langs": ["Français", "Anglais"], "url": "https://www.canva.com/", "desc": "Suite d’outils IA intégrée à Canva pour concevoir, générer et retoucher des visuels.", "features": ["Génération d’images", "Retouche", "Présentations", "Modèles marketing"], "pros": ["Très accessible", "Nombreux modèles"], "cons": ["Crédits et fonctions avancées limités", "Certaines fonctions nécessitent Pro"]}, {"id": "midjourney", "name": "Midjourney", "domain": "midjourney.com", "tagline": "Génération d’images créatives de haute qualité", "cats": ["image"], "model": "Payant", "langs": ["Anglais"], "url": "https://www.midjourney.com", "desc": "Service de génération d’images connu pour ses rendus créatifs et son contrôle stylistique.", "features": ["Texte vers image", "Variations", "Upscaling", "Références de style"], "pros": ["Qualité visuelle élevée", "Très bon pour l’exploration créative"], "cons": ["Service payant", "Prise en main et règles d’usage à apprendre"]}, {"id": "leonardo", "name": "Leonardo.Ai", "domain": "leonardo.ai", "tagline": "Génération et édition d’images pour créateurs", "cats": ["image"], "model": "Freemium", "langs": ["Anglais"], "url": "https://leonardo.ai", "desc": "Plateforme de génération d’images et d’assets avec plusieurs modèles et outils de contrôle.", "features": ["Génération d’images", "Canvas", "Upscaling", "Styles personnalisés"], "pros": ["Large choix de modèles", "Bon contrôle créatif"], "cons": ["Crédits limités", "Interface surtout en anglais"]}, {"id": "capcut", "name": "CapCut", "domain": "capcut.com", "tagline": "Montage vidéo et fonctions IA grand public", "cats": ["video", "marketing"], "model": "Freemium", "langs": ["Français", "Anglais"], "url": "https://www.capcut.com", "desc": "Éditeur vidéo avec sous-titrage, suppression d’arrière-plan et fonctions de génération assistée.", "features": ["Montage vidéo", "Sous-titres automatiques", "Suppression d’arrière-plan", "Modèles courts formats"], "pros": ["Simple à utiliser", "Bon pour les réseaux sociaux"], "cons": ["Certaines fonctions sont payantes", "Conditions d’export variables"]}, {"id": "pika", "name": "Pika", "domain": "pika.art", "tagline": "Création de courtes vidéos à partir de texte ou d’images", "cats": ["video"], "model": "Freemium", "langs": ["Anglais"], "url": "https://pika.art", "desc": "Outil de génération et d’animation de courtes séquences vidéo.", "features": ["Texte vers vidéo", "Image vers vidéo", "Effets", "Extension de clips"], "pros": ["Prise en main rapide", "Créatif pour des clips courts"], "cons": ["Crédits limités", "Durée et cohérence variables"]}, {"id": "github-copilot", "name": "GitHub Copilot", "domain": "github.com", "tagline": "Assistant de programmation dans l’éditeur", "cats": ["code", "etudiants"], "model": "Freemium", "langs": ["Français", "Anglais"], "url": "https://github.com/features/copilot", "desc": "Assistant de code intégré aux environnements de développement pour suggérer, expliquer et générer du code.", "features": ["Complétion de code", "Chat dans l’IDE", "Tests", "Explication de code"], "pros": ["Gain de temps sur le code répétitif", "Intégration aux IDE"], "cons": ["La qualité varie selon le contexte", "Code généré à vérifier"]}, {"id": "cursor", "name": "Cursor", "domain": "cursor.com", "tagline": "Éditeur de code centré sur l’IA", "cats": ["code", "entrepreneurs"], "model": "Freemium", "langs": ["Anglais"], "url": "https://www.cursor.com", "desc": "Éditeur basé sur VS Code avec chat contextuel et modifications multi-fichiers.", "features": ["Chat sur le code", "Édition multi-fichiers", "Génération de fonctionnalités", "Débogage"], "pros": ["Efficace pour prototyper", "Contexte projet étendu"], "cons": ["Quotas gratuits", "Vérification du code indispensable"]}, {"id": "notion-ai", "name": "Notion AI", "domain": "notion.so", "tagline": "Assistant d’écriture et d’organisation dans Notion", "cats": ["productivite", "entrepreneurs"], "model": "Payant", "langs": ["Français", "Anglais"], "url": "https://www.notion.so/product/ai", "desc": "Fonctions IA intégrées à Notion pour résumer, rédiger et organiser des informations.", "features": ["Résumé", "Rédaction", "Recherche dans l’espace de travail", "Plans d’action"], "pros": ["Bien intégré à Notion", "Pratique pour centraliser l’information"], "cons": ["Intérêt surtout pour les utilisateurs de Notion", "Accès selon l’offre"]}, {"id": "hubspot-ai", "name": "HubSpot AI", "domain": "hubspot.com", "tagline": "Fonctions IA pour marketing, vente et service client", "cats": ["marketing", "entrepreneurs"], "model": "Freemium", "langs": ["Français", "Anglais"], "url": "https://www.hubspot.com/artificial-intelligence", "desc": "Ensemble de fonctions IA intégrées à la plateforme HubSpot.", "features": ["Rédaction marketing", "Résumé de conversations", "Aide CRM", "Création de contenu"], "pros": ["Intégration CRM", "Adapté aux petites équipes"], "cons": ["Fonctions selon l’abonnement", "Écosystème assez large à prendre en main"]}];
+const catMap = Object.fromEntries(CATEGORIES.map(c=>[c.id,c]));
+const toolMap = Object.fromEntries(TOOLS.map(t=>[t.id,t]));
+
+let state = {
+  view:'home', query:'', activeCategory:null, detailId:null,
+  filters:{lang:'all'},
+  favorites:new Set(JSON.parse(localStorage.getItem('iaFinder-favorites')||'[]')),
+  compareList:[]
+};
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));}
+function favicon(domain){return `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`;}
+function logo(t, cls='tool-logo'){return `<img class="${cls}" src="${favicon(t.domain)}" alt="Logo de ${esc(t.name)}" loading="lazy" referrerpolicy="no-referrer">`;}
+function monoBadge(catId,size=34){
+  const c=catMap[catId]; return `<div class="mono-badge" style="width:${size}px;height:${size}px;font-size:${size*.34}px;border-radius:${Math.round(size*.28)}px;background:linear-gradient(135deg,${c.color1},${c.color2})">${c.mono}</div>`;
+}
+function catLabel(id){return catMap[id]?.label||id;}
+function primaryCat(t){return t.cats[0];}
+function priceBadge(t){
+  const cls=t.model==='100 % gratuit'?'free':t.model==='Freemium'?'freemium':'';
+  return `<span class="badge ${cls}">${esc(t.model)}</span>`;
+}
+function langBadges(t){return t.langs.map(l=>`<span class="badge">${esc(l)}</span>`).join('');}
+function saveFavorites(){localStorage.setItem('iaFinder-favorites',JSON.stringify([...state.favorites]));}
+function matches(t){
+  if(state.activeCategory&&!t.cats.includes(state.activeCategory))return false;
+    if(state.filters.lang!=='all'&&!t.langs.includes(state.filters.lang))return false;
+  const q=state.query.trim().toLowerCase();
+  if(q){
+    const hay=[t.name,t.tagline,t.desc,t.model,...t.langs,...t.cats.map(catLabel),...t.features].join(' ').toLowerCase();
+    if(!hay.includes(q))return false;
+  }
+  return true;
+}
+function filteredTools(){return TOOLS.filter(matches);}
+function go(view,opts={}){state.view=view;Object.assign(state,opts);window.scrollTo({top:0,behavior:'instant'});render();}
+function liveSearch(value){state.query=value;state.activeCategory=null;if(state.view!=='listing')state.view='listing';render();requestAnimationFrame(()=>document.getElementById('header-search-input')?.focus());}
+function openCategory(id){go('listing',{activeCategory:id,query:''});}
+function openDetail(id){go('detail',{detailId:id});}
+function toggleFavorite(id,e){e?.stopPropagation();state.favorites.has(id)?state.favorites.delete(id):state.favorites.add(id);saveFavorites();render();}
+function toggleCompare(id,e){e?.stopPropagation();const i=state.compareList.indexOf(id);if(i>=0)state.compareList.splice(i,1);else if(state.compareList.length<4)state.compareList.push(id);render();}
+function removeCompare(id){state.compareList=state.compareList.filter(x=>x!==id);render();}
+function setFilter(k,v){state.filters[k]=v;render();}
+function resetFilters(){state.filters={lang:'all'};render();}
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  const mode=document.body.classList.contains('dark')?'dark':'light';
+  localStorage.setItem('iaFinder-theme',mode);render();
+}
+function applySavedTheme(){
+  const saved=localStorage.getItem('iaFinder-theme');
+  if(saved==='dark'||(!saved&&matchMedia('(prefers-color-scheme: dark)').matches))document.body.classList.add('dark');
+}
+
+function Header(){
+  const dark=document.body.classList.contains('dark');
+  return `<header class="app-header"><div class="wrap header-inner">
+    <a href="#" class="logo" onclick="go('home');return false;"><div class="logo-mark">TI</div> iaFinder</a>
+    <div class="header-search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="header-search-input" value="${esc(state.query)}" type="search" placeholder="Rechercher un outil, un usage ou une catégorie..." oninput="liveSearch(this.value)">
+    </div>
+    <nav class="header-nav">
+      <a href="#" onclick="go('listing',{activeCategory:null,query:''});return false;">Tous les outils</a>
+      <a href="#" onclick="go('compare');return false;">Comparateur</a>
+      <button class="pill-btn ${state.favorites.size?'active-fav':''}" onclick="go('favorites')">♥ Favoris ${state.favorites.size?`(${state.favorites.size})`:''}</button>
+      <button class="pill-btn theme-toggle" onclick="toggleTheme()" aria-label="Changer de thème" title="Mode sombre / clair">${dark?'☀️':'🌙'}</button>
+    </nav>
+  </div></header>`;
+}
+
+function ToolCard(t){
+  const fav=state.favorites.has(t.id),cmp=state.compareList.includes(t.id);
+  return `<article class="tool-card" onclick="openDetail('${t.id}')" role="button" tabindex="0">
+    <div class="tool-top"><div class="tool-id">${logo(t)}<div><div class="tool-name">${esc(t.name)}</div><div class="tool-tagline">${esc(t.tagline)}</div></div></div>
+    <button class="fav-btn ${fav?'active':''}" onclick="toggleFavorite('${t.id}',event)" aria-label="Favori">${fav?'♥':'♡'}</button></div>
+    <p class="tool-desc">${esc(t.desc)}</p>
+    <div class="badge-row">${priceBadge(t)}${langBadges(t)}</div>
+    <div class="tool-actions"><a class="btn-primary" href="${t.url}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">Site officiel ↗</a>
+    <button class="btn-secondary ${cmp?'active':''}" onclick="toggleCompare('${t.id}',event)" title="Comparer">⇄</button></div>
+  </article>`;
+}
+
+function Home(){
+  const featured=['chatgpt','claude','gemini','perplexity','scispace','canva'].map(id=>toolMap[id]).filter(Boolean);
+  return `<section class="hero"><div class="hero-bg"></div><div class="wrap hero-inner">
+    <div class="hero-eyebrow">🡒 ${TOOLS.length} outils référencés, à vérifier régulièrement</div>
+    <h1>Le bon outil d'IA <span>pour votre besoin</span>,<br>trouvé en quelques secondes</h1>
+    <p class="sub">Comparez des outils de rédaction, recherche académique, image, vidéo, code, productivité et marketing.</p>
+    <div class="search-orbit"><div class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="search" placeholder="Ex. « recherche scientifique », « créer une image »..." oninput="liveSearch(this.value)">
+      <button onclick="go('listing')">Rechercher</button></div>
+      <div class="live-hint">Les résultats s’actualisent pendant la saisie.</div>
+      <div class="orbit-dots">${CATEGORIES.slice(0,6).map(c=>`<div class="orbit-dot" onclick="openCategory('${c.id}')">${monoBadge(c.id,22)} ${c.label}</div>`).join('')}</div>
+    </div></div></section>
+    <section class="wrap"><div class="section-head"><h2>Explorer par catégorie</h2></div>
+      <div class="cat-grid">${CATEGORIES.map(c=>{const n=TOOLS.filter(t=>t.cats.includes(c.id)).length;return `<div class="cat-card" onclick="openCategory('${c.id}')" role="button" tabindex="0">${monoBadge(c.id,40)}<div class="name">${c.label}</div><div class="count">${n} outil${n>1?'s':''}</div></div>`}).join('')}</div>
+    </section>
+    <section class="wrap"><div class="section-head"><h2>Outils à découvrir</h2><a href="#" class="view-all" onclick="go('listing',{activeCategory:null,query:''});return false;">Voir tout →</a></div>
+      <div class="tool-grid">${featured.map(ToolCard).join('')}</div>
+    </section>`;
+}
+
+function Listing(){
+  const results=filteredTools();
+  const title=state.activeCategory?catLabel(state.activeCategory):(state.query?`Résultats pour « ${esc(state.query)} »`:'Tous les outils');
+  return `<section class="wrap" style="padding-top:32px"><div class="breadcrumb"><a href="#" onclick="go('home');return false">Accueil</a> / ${title}</div>
+    <div class="section-head"><h2>${title}</h2></div><div class="listing-shell">
+    <aside class="filters">
+      <div><h4>Catégories</h4>${CATEGORIES.map(c=>`<div class="filter-opt ${state.activeCategory===c.id?'selected':''}" onclick="openCategory('${c.id}')">${monoBadge(c.id,18)} ${c.label}</div>`).join('')}
+      ${state.activeCategory?`<div class="filter-opt" onclick="go('listing',{activeCategory:null})">✕ Effacer la catégorie</div>`:''}</div>
+      <div><h4>Langue</h4><select class="filter-select" onchange="setFilter('lang',this.value)">
+        ${['all','Français','Anglais'].map(v=>`<option value="${v}" ${state.filters.lang===v?'selected':''}>${v==='all'?'Toutes les langues':v}</option>`).join('')}</select></div>
+      <button class="reset-filters" onclick="resetFilters()">Réinitialiser les filtres</button>
+    </aside>
+    <div><div class="results-bar"><span>${results.length} outil${results.length>1?'s':''} trouvé${results.length>1?'s':''}</span></div>
+    ${results.length?`<div class="tool-grid">${results.map(ToolCard).join('')}</div>`:`<div class="empty-state">Aucun outil ne correspond à ces critères.</div>`}</div>
+    </div></section>`;
+}
+
+function Favorites(){
+  const favs=TOOLS.filter(t=>state.favorites.has(t.id));
+  return `<section class="wrap" style="padding-top:32px"><div class="breadcrumb"><a href="#" onclick="go('home');return false">Accueil</a> / Favoris</div>
+  <div class="section-head"><h2>Vos outils favoris</h2></div>${favs.length?`<div class="tool-grid">${favs.map(ToolCard).join('')}</div>`:`<div class="empty-state">Aucun favori pour le moment.</div>`}</section>`;
+}
+
+function Detail(){
+  const t=toolMap[state.detailId]; if(!t)return '<div class="wrap" style="padding:60px">Outil introuvable.</div>';
+  const fav=state.favorites.has(t.id),cmp=state.compareList.includes(t.id);
+  const similar=TOOLS.filter(x=>x.id!==t.id&&x.cats.some(c=>t.cats.includes(c))).slice(0,3);
+  return `<section class="wrap" style="padding-top:32px"><div class="breadcrumb"><a href="#" onclick="go('home');return false">Accueil</a> / <a href="#" onclick="openCategory('${primaryCat(t)}');return false">${catLabel(primaryCat(t))}</a> / ${esc(t.name)}</div>
+  <div class="detail-hero">${logo(t,'tool-logo detail-logo')}<div><div class="detail-title-row"><h1>${esc(t.name)}</h1></div><p class="tool-tagline" style="font-size:.95rem;margin-top:6px">${esc(t.tagline)}</p>
+  <div class="badge-row" style="margin-top:10px">${priceBadge(t)}${langBadges(t)}${t.cats.map(c=>`<span class="badge">${catLabel(c)}</span>`).join('')}</div></div></div>
+  <div style="display:flex;gap:10px;margin:22px 0 4px;flex-wrap:wrap"><a class="btn-primary" style="flex:none;padding:12px 24px" href="${t.url}" target="_blank" rel="noopener noreferrer">Visiter le site officiel ↗</a>
+  <button class="btn-secondary ${fav?'active':''}" onclick="toggleFavorite('${t.id}')">${fav?'♥ Dans vos favoris':'♡ Ajouter aux favoris'}</button>
+  <button class="btn-secondary ${cmp?'active':''}" onclick="toggleCompare('${t.id}')">⇄ ${cmp?'Retirer':'Comparer'}</button></div>
+  <div class="detail-grid"><div>
+    <div class="card-block"><h3>À propos</h3><p style="font-size:.9rem;color:var(--ink-soft)">${esc(t.desc)}</p></div>
+    <div class="card-block"><h3>Fonctionnalités clés</h3><ul style="margin:0;padding-left:18px;font-size:.86rem;color:var(--ink-soft)">${t.features.map(f=>`<li>${esc(f)}</li>`).join('')}</ul></div>
+    <div class="card-block"><h3>Avantages et limites</h3><div class="pros-cons"><div class="pros"><h5>Avantages</h5><ul>${t.pros.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div><div class="cons"><h5>Limites</h5><ul>${t.cons.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div></div></div>
+  </div><div>
+    <div class="card-block"><h3>Informations pratiques</h3><div class="detail-facts"><div class="fact"><span>Tarification</span><strong>${esc(t.model)}</strong></div><div class="fact"><span>Langues</span><strong>${t.langs.join(', ')}</strong></div></div>
+    <div class="disclaimer-box" style="margin-top:14px">⚠️ <span>Les tarifs, quotas et fonctionnalités peuvent évoluer. Vérifiez toujours les informations sur le site officiel.</span></div></div>
+    <div class="card-block"><h3>Outils similaires</h3><div class="similar-list">${similar.map(s=>`<div class="similar-item" onclick="openDetail('${s.id}')" role="button" tabindex="0">${logo(s,'tool-logo small-logo')}<div><div style="font-weight:600;font-size:.86rem">${esc(s.name)}</div><div style="font-size:.76rem;color:var(--ink-faint)">${esc(s.tagline)}</div></div></div>`).join('')}</div></div>
+  </div></div></section>`;
+}
+
+const COMPARE_FEATURES=[
+  {label:'Tarification',get:t=>t.model},{label:'Langues',get:t=>t.langs.join(', ')},
+  {label:'Catégories',get:t=>t.cats.map(catLabel).join(', ')},{label:'Fonctions principales',get:t=>t.features.slice(0,4).join(', ')},
+  {label:'Point fort',get:t=>t.pros[0]},{label:'Limite',get:t=>t.cons[0]}
+];
+function Compare(){
+  const list=state.compareList.map(id=>toolMap[id]).filter(Boolean);
+  return `<section class="wrap" style="padding-top:32px"><div class="breadcrumb"><a href="#" onclick="go('home');return false">Accueil</a> / Comparateur</div><div class="section-head"><h2>Comparer des outils</h2></div>
+  <p style="color:var(--ink-soft);font-size:.9rem">Sélectionnez de 2 à 4 outils.</p><div class="compare-picker">${[0,1,2,3].map(i=>{const t=list[i];return t?`<div class="compare-slot filled">${logo(t,'tool-logo compare-logo')} ${t.name} <button class="fav-btn" onclick="removeCompare('${t.id}')" style="margin-left:auto">✕</button></div>`:`<div class="compare-slot">+ Ajouter un outil</div>`}).join('')}</div>
+  ${list.length<2?`<div class="empty-state">Ajoutez au moins deux outils depuis leurs fiches ou cartes.</div>`:`<div style="overflow-x:auto"><table class="compare-table"><thead><tr><th>Critère</th>${list.map(t=>`<th>${logo(t,'tool-logo compare-logo')}${t.name}</th>`).join('')}</tr></thead><tbody>${COMPARE_FEATURES.map(f=>`<tr><td class="feat-label">${f.label}</td>${list.map(t=>`<td>${esc(f.get(t))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}</section>`;
+}
+function CompareTray(){
+  if(state.view==='compare'||!state.compareList.length)return '';
+  const list=state.compareList.map(id=>toolMap[id]).filter(Boolean);
+  return `<div class="compare-tray show"><div class="chips">${list.map(t=>`<div class="chip">${t.name}<button onclick="removeCompare('${t.id}')">✕</button></div>`).join('')}</div><button class="go" onclick="go('compare')">Comparer (${list.length})</button></div>`;
+}
+function Footer(){
+  return `<footer><div class="wrap footer-inner"><div class="fine">iaFinder est un annuaire indépendant. Les noms, logos et marques appartiennent à leurs propriétaires respectifs. iaFinder n’est affilié à aucun des éditeurs référencés. Les tarifs et fonctionnalités peuvent évoluer.</div><div>© 2026 iaFinder</div></div></footer>`;
+}
+function render(){
+  let body=state.view==='home'?Home():state.view==='listing'?Listing():state.view==='detail'?Detail():state.view==='compare'?Compare():Favorites();
+  document.getElementById('app').innerHTML=Header()+body+Footer()+CompareTray();
+}
+applySavedTheme();render();
+</script>
+</body>
+</html>
